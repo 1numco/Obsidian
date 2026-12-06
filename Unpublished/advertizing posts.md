@@ -94,3 +94,344 @@ Make quality things. Stay cool.
 
 
 
+
+![[Pasted image 20261126152930.png]]
+![[Pasted image 20261126152946.png]]
+![[Pasted image 20261126153200.png]]![[Pasted image 20261126153213.png]]
+![[Pasted image 20261126153253.png]]
+
+
+
+
+
+
+
+
+
+
+![[Pasted image 20261126153424.png]]
+
+
+
+
+![[Pasted image 20261126153550.png]]
+
+
+Поискать созвон по постмортемам
+
+
+
+
+
+
+
+
+
+
+https://time.tbank.ru/tinkoff/pl/18h4dtfxqsst31x4wib8x3jmoe
+
+Vladimir Troynyakov
+
+[12:55 PM](https://time.tbank.ru/tinkoff/pl/18h4dtfxqsst31x4wib8x3jmoe)
+
+А есть какая-то принципиальная проблема сделать make sync, подтянуть все закоммиченные тесты и так на ревью выставить? Они не будут запускаться, если для них фикстура не написана и не будут никому мешать
+
+Marsel Galimullin
+
+[12:58 PM](https://time.tbank.ru/tinkoff/pl/18h4du4dijw7jekpqfj1kkr8yr)
+
+кажется, что это не лучше чем удалить файл во время скрипта [sync.sh](http://sync.sh/)
+
+а хуже тем, что в mr попадают штуки не относящиеся ни к создателю mr'a ни к задаче
+
+Vladimir Troynyakov
+
+[1:10 PM](https://time.tbank.ru/tinkoff/pl/18h4dxuq1fykz88wwwjoqcdts6)
+
+@all очевидно, что нам надо сделать так, чтобы не выстраивать порядок заливки независимых задач
+
+предлагаю так  
+для каждого реально проверяемого теста у нас создается файлик tests/features/test_{feature_name}.py  
+можно проверять, если его нет в репе, но соответствующий файлик тестов {feature_name}.py спулливается с реф коммита, то это не ошибка скрипта
+
+Есть аргументы против?
+
+Dmitriy Koptev
+
+[1:13 PM](https://time.tbank.ru/tinkoff/pl/18h4dykf5fyzf8p3kkg44br8a6)
+
+Vladimir Troynyakov
+
+@all очевидно, что нам надо сделать так, чтобы не выстраивать порядок заливки независимых задач предлагаю так для каждого реально проверяемого теста у нас создается файлик tests/features/test_{feature_name}.py можно проверять, если его нет в репе, но соответствующий файлик тестов {feature_name}.py спулливается с реф коммита, то это не ошибка скрипта Есть аргументы против?
+
+можно просто в `make sync` не подтягивать те файлы testsuite, тестов которых нет в текущей версии fraud-score. Или ты это и предлагаешь?
+
+Vladimir Troynyakov
+
+[1:14 PM](https://time.tbank.ru/tinkoff/pl/18h4dyr8uxy5qgjmb96jk7zzua)
+
+тогда смысл вообще теряется этой джобы
+
+Marsel Galimullin
+
+[1:16 PM](https://time.tbank.ru/tinkoff/pl/18h4dza7dxyo3cjkaqty1wmxze)
+
+На самом деле это же одна задача "реализацация фичи", мы её просто делаем в двух репах. А вообще, на мой взгляд, это должен быть один MR c тестами в models и fraud-score.  
+Как будто единственная причина и заливать эти два MR в две репы стоит только в момент когда есть два апрува. Опять же если рассматривать это как одну задачу, то и апрув был бы один.
+
+Сейчас, на сколько я понял, проблема возникла, потому-что тебя начал раздражать арпувнутый MR который можно залить, и рука дрогнула =)
+
+Marsel Galimullin
+
+[1:17 PM](https://time.tbank.ru/tinkoff/pl/18h4dzithost9ddr5ww88onstr)
+
+Бывает же что и после реалзации в C++ всплывают новые тесты, которые хорошо бы добавить и нужно делать новые MR в model и т.п.
+
+Vladimir Troynyakov
+
+[1:18 PM](https://time.tbank.ru/tinkoff/pl/18h4dzoeysrwuaqmjauaxzbwye)
+
+Marsel Galimullin
+
+На самом деле это же одна задача "реализацация фичи", мы её просто делаем в двух репах. А вообще, на мой взгляд, это должен быть один MR c тестами в models и fraud-score. Как будто единственная причина и заливать эти два MR в две репы стоит только в момент когда есть два апрува. Опять же если рассматривать это как одну задачу, то и апрув был бы один. Сейчас, на сколько я понял, проблема возникла, потому-что тебя начал раздражать арпувнутый MR который можно залить, и рука дрогнула =)
+
+нет  
+меня начало раздражать удлинение процесса добавление тестов и выстраивание готовых тестов в очередь
+
+Marsel Galimullin
+
+[1:19 PM](https://time.tbank.ru/tinkoff/pl/18h4dztcxswd98cso6muqhk1sw)
+
+А в чём удлененеие процесса. Вот есть готовый тест для SQL, который в чём поможет без кода С++?
+
+Vladimir Troynyakov
+
+[1:19 PM](https://time.tbank.ru/tinkoff/pl/18h4dzw4q3urx4fyod5s7onqcr)
+
+Marsel Galimullin
+
+Бывает же что и после реалзации в C++ всплывают новые тесты, которые хорошо бы добавить и нужно делать новые MR в model и т.п.
+
+я не против держать мр с тестами какое-то время на случай, если что-то добавить нужно
+
+Vladimir Troynyakov
+
+[1:19 PM](https://time.tbank.ru/tinkoff/pl/18h4dzzxaxz497y9nh8bp5dnni)
+
+Marsel Galimullin
+
+А в чём удлененеие процесса. Вот есть готовый тест для SQL, который в чём поможет без кода С++?
+
+у меня готов тест на шаблон и я не могу его залить по какой-то причине
+
+Dmitriy Koptev
+
+[1:20 PM](https://time.tbank.ru/tinkoff/pl/18h4e188gfun3687mnpa64jyqa)
+
+Vladimir Troynyakov
+
+тогда смысл вообще теряется этой джобы
+
+не понял, чем это хуже твоего варианта. У тебя точно так же источник правды — это fraud-score. Лишние файлы из fraud-score-models игнорируются. Просто их можно тогда не подтягивать, раз они не нужны.
+
+Marsel Galimullin
+
+[1:22 PM](https://time.tbank.ru/tinkoff/pl/18h4e1k58brd3en8rnhpy1tima)
+
+Ща вообще решим что все эти sync излишне =)
+
+Vladimir Troynyakov
+
+[1:22 PM](https://time.tbank.ru/tinkoff/pl/18h4e1mw3jtuf153jbpp3t8paw)
+
+Dmitriy Koptev
+
+не понял, чем это хуже твоего варианта. У тебя точно так же источник правды — это fraud-score. Лишние файлы из fraud-score-models игнорируются. Просто их можно тогда не подтягивать, раз они не нужны.
+
+я плохо прочитал  
+в целом, что-то около того и предлагаю
+
+Marsel Galimullin
+
+[1:23 PM](https://time.tbank.ru/tinkoff/pl/18h4e1wa4fty38r8zn7rr4jbhi)
+
+зачем тратить на это силы. Такое же случается только когда раньше времени заливается MR в models. Просто не заливай MR в models, в чём проблема то?
+
+Marsel Galimullin
+
+[1:24 PM](https://time.tbank.ru/tinkoff/pl/18h4e1z4nbxnq6wwkp38ufpbda)
+
+models же больше информационная репа, чем нужная для прода
+
+Vladimir Troynyakov
+
+[1:24 PM](https://time.tbank.ru/tinkoff/pl/18h4e363xbyy3eajgme7ai4qjw)
+
+Marsel Galimullin
+
+зачем тратить на это силы. Такое же случается только когда раньше времени заливается MR в models. Просто не заливай MR в models, в чём проблема то?
+
+в том, что задача готова, а она выстраивается в очередь для чего-то и не закрывается  
+от этого в том числе метрики нашей команды страдают
+
+Marsel Galimullin
+
+[1:25 PM](https://time.tbank.ru/tinkoff/pl/18h4e38w57wndbdte3a4qycqma)
+
+Ну закрой задачу после апрува
+
+Marsel Galimullin
+
+[1:25 PM](https://time.tbank.ru/tinkoff/pl/18h4e3b3tfs4m9x4dnmdtmdd1a)
+
+И не заливай MR
+
+Vladimir Troynyakov
+
+[1:25 PM](https://time.tbank.ru/tinkoff/pl/18h4e3bp1xwhm77maq76xzroea)
+
+замечательный процесс)
+
+Marsel Galimullin
+
+[1:26 PM](https://time.tbank.ru/tinkoff/pl/18h4e3fogbu7dh9wwg5tmqhrfi)
+
+Если метрики менеджеров мешают "спокойной" разработке, проблема в метриках менеджмента
+
+Vladimir Troynyakov
+
+[1:26 PM](https://time.tbank.ru/tinkoff/pl/18h4e3jitousfc9aaxuayqczbr)
+
+мне не спокойно
+
+Marsel Galimullin
+
+[1:26 PM](https://time.tbank.ru/tinkoff/pl/18h4e3k7pjwxm6m57nmqjuw966)
+
+От чего?
+
+Vladimir Troynyakov
+
+[1:26 PM](https://time.tbank.ru/tinkoff/pl/18h4e3m8pxs551jhexhdqfzwj1)
+
+я уже 3 раза повторил
+
+Marsel Galimullin
+
+[1:27 PM](https://time.tbank.ru/tinkoff/pl/18h4e3n4a7whm4w4w7wkw4m7ma)
+
+[https://yasno.live/](https://yasno.live/)
+
+Marsel Galimullin
+
+[1:28 PM](https://time.tbank.ru/tinkoff/pl/18h4e3uq7xtpjfrissse8f7rje)
+
+Vladimir Troynyakov
+
+в том, что задача готова, а она выстраивается в очередь для чего-то и не закрывается от этого в том числе метрики нашей команды страдают
+
+от этого. Дак закрой задачу в джикре. А в задаче по разработке С++ фичи, добавь "не забудь залить MR из models" =)
+
+Vladimir Troynyakov
+
+[1:28 PM](https://time.tbank.ru/tinkoff/pl/18h4e3xo4br5f59m9i73fifqhn)
+
+Marsel Galimullin
+
+https://yasno.live/
+
+в следующий раз, когда скажешь, что ты не понимаешь шаблоны sql, пришлю тебе курс по sql
+
+Marsel Galimullin
+
+[1:29 PM](https://time.tbank.ru/tinkoff/pl/18h4e454asz8q86jo67cbtekhw)
+
+я пробовал, мне не помогло.  
+Они помогают писать sql но не читать =)
+
+Marsel Galimullin
+
+[1:29 PM](https://time.tbank.ru/tinkoff/pl/18h4e46mc3z3o7rfoas5jyash6)
+
+Vladimir Troynyakov
+
+в следующий раз, когда скажешь, что ты не понимаешь шаблоны sql, пришлю тебе курс по sql
+
+да, чуть токсичненько было, сорян =)
+
+Marsel Galimullin
+
+[1:30 PM](https://time.tbank.ru/tinkoff/pl/18h4e4c1o7uojadhi9tnwd9fh1)
+
+Но хоть совет и токсичнейньки, он всё равно совет =)
+
+Dmitriy Koptev
+
+[1:30 PM](https://time.tbank.ru/tinkoff/pl/18h4e4cza7xos8gfttzrs35sqr)
+
+Marsel Galimullin
+
+зачем тратить на это силы. Такое же случается только когда раньше времени заливается MR в models. Просто не заливай MR в models, в чём проблема то?
+
+так а что тут тратить? За минуту сгенерить скрипт можно ллм-кой.
+
+Marsel Galimullin
+
+[1:31 PM](https://time.tbank.ru/tinkoff/pl/18h4e4pha7z9mbdc3rwg9wrxt6)
+
+протестить, позвать людей на ревью, отладить, etc
+
+Marsel Galimullin
+
+[1:33 PM](https://time.tbank.ru/tinkoff/pl/18h4e54u9ftd9ce4tminkuor4a)
+
+в общем, моё мнение, "мне не нравится". Можно решить организационно и считать задачи models сделанными после апрува а не мёржа. И мёржится только после сделанной задаче по реализации.
+
+Vladimir Troynyakov
+
+[1:34 PM](https://time.tbank.ru/tinkoff/pl/18h4e5acg7sfj3xjn3an4yext6)
+
+что не нравится? какие последствия у решения в коде?
+
+Marsel Galimullin
+
+[1:36 PM](https://time.tbank.ru/tinkoff/pl/18h4e5sx6jseoc6fdebzjeeoti)
+
+Проблему можно решить организационно, и не отвлекаться на разработку доп. вещей. Лучше потратиться на проблемы с логами, обсевабилити, тестингом, etc
+
+Vladimir Troynyakov
+
+[1:37 PM](https://time.tbank.ru/tinkoff/pl/18h4e64s6fuqhfwneqi8y4bgjr)
+
+закрою эту задачу в нерабочее время значит
+
+Marsel Galimullin
+
+[1:38 PM](https://time.tbank.ru/tinkoff/pl/18h4e6c9djt3u7renct7hzu8ca)
+
+Why?  
+Моё мнение это просто мнение. Я не могу его навязывать. Если все хотят, я не смогу вас остановить =)
+
+Marsel Galimullin
+
+[1:42 PM](https://time.tbank.ru/tinkoff/pl/18h4e784qjzajdpdzsqsbzbi11)
+
+Marsel Galimullin
+
+https://yasno.live/
+
+[#offtop](https://time.tbank.ru/tinkoff/channels/cnaml-dev#)  
+Если в отрыве от текущей беседы, офтопом. Всё равно считаю совет полезным. Мне норм так помогло в марте 2022. Тогда яндекс всем раздал этот сервис, на сколько угодно посещений =)  
+В банке тоже что-то похожее есть [https://my.tbank.ru/pages-my-tinkoff/psychologyhelp](https://my.tbank.ru/pages-my-tinkoff/psychologyhelp)
+
+
+
+
+
+
+
+
+
+https://time.tbank.ru/tinkoff/pl/18gukyuhfbt3jc7ugez1b3kf5r
+
+После этого на дейлике агрессировал на мою просьбу не выставлять на ревью реквесты с красным пайплайном
